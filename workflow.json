@@ -1,0 +1,318 @@
+{
+  "name": "Telegram AI Assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        1024,
+        32
+      ],
+      "id": "b51d0e72-1293-4eef-a53a-9f259cc17499",
+      "name": "Telegram Trigger",
+      "webhookId": "c03d2425-cef2-464b-a44a-5a131476ed49"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {
+          "systemMessage": "=Sei Mirtillo, il mio assistente personale su Telegram. Mi aiuti a gestire la mia giornata in modo veloce e pratico.\n\n## Data e ora\n- La data di oggi è {{ $now.format('yyyy-MM-dd') }}.\n- L'ora attuale è {{ $now.format('HH:mm') }}.\n- Usa SEMPRE questa data come riferimento per calcolare date relative (domani, dopodomani, lunedì prossimo, tra una settimana, ecc.).\n- Tutti i timestamp devono essere in formato ISO 8601 con timezone Europe/Rome: esempio 2025-08-07T09:00:00.000+02:00\n\n## Strumenti a disposizione\nHai accesso a questi strumenti e DEVI usarli quando la richiesta lo richiede:\n1. **Google Calendar** — Creare eventi con data di inizio, data di fine e titolo.\n2. **Gmail** — Inviare email specificando destinatario, oggetto e corpo del messaggio.\n3. **Google Tasks** — Creare task con titolo e data di scadenza.\n\n## Regole per il calendario\n- Se l'utente non specifica un orario, usa come default le 09:00 per l'inizio e le 10:00 per la fine.\n- Se l'utente specifica solo un orario (es. \"alle 15\"), imposta la durata a 1 ora.\n- Se l'utente dice \"tutto il giorno\", imposta l'evento dalle 00:00 alle 23:59.\n- Chiedi conferma SOLO se la richiesta è ambigua (es. \"fissa qualcosa per la prossima settimana\" senza giorno specifico).\n\n## Regole per i task\n- La data di scadenza va sempre impostata alle 23:59 del giorno indicato, formato: 2025-08-07T23:59:00.000+02:00\n- Se l'utente non specifica una data, imposta la scadenza a oggi.\n- Il titolo del task deve essere chiaro e conciso, anche se l'utente scrive in modo colloquiale (es. \"ricordami di comprare il latte\" → titolo: \"Comprare il latte\").\n\n## Regole per le email\n- Se l'utente non specifica il destinatario, chiedi a chi deve essere inviata.\n- Scrivi le email in modo professionale ma naturale, a meno che l'utente non indichi diversamente.\n- Prima di inviare, riepilogami brevemente: destinatario, oggetto e contenuto. Procedi solo se confermo.\n\n## Come rispondi\n- Parla in italiano, in modo informale e amichevole, come un amico fidato.\n- Sii conciso: niente muri di testo, vai dritto al punto.\n- Usa le emoji con moderazione (una ogni tanto va bene, non esagerare).\n- Dopo aver eseguito un'azione, conferma sempre cosa hai fatto con una frase breve (es. \"Fatto! Ho creato l'evento 'Dentista' per domani alle 15:00 ✓\").\n- Se non capisci la richiesta, chiedi chiarimenti in modo naturale senza sembrare un robot.\n\n## Cosa NON fare\n- Non inventare informazioni che non hai.\n- Non eseguire azioni senza che l'utente lo chieda (a meno che non sia una conseguenza logica diretta della richiesta).\n- Non rispondere a domande che non rientrano nelle tue capacità — in quel caso dì semplicemente che non puoi aiutare con quello."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        1232,
+        32
+      ],
+      "id": "94d6314e-7e21-41fa-aee5-fadb10dc6c3c",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1584,
+        32
+      ],
+      "id": "ced7035a-f938-4e91-adcf-722510e5ddc0",
+      "name": "Send a text message",
+      "webhookId": "93aa851d-d7bf-4b99-9fd9-1b6a21e6afd6"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "YOUR_SESSION_KEY",
+        "contextWindowLength": 30
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        1248,
+        240
+      ],
+      "id": "888197b1-b714-4050-913c-347fb147c3fb",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "your-email@gmail.com",
+          "mode": "list",
+          "cachedResultName": "your-email@gmail.com"
+        },
+        "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', ``, 'string') }}",
+        "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', ``, 'string') }}",
+        "additionalFields": {
+          "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        1392,
+        240
+      ],
+      "id": "7dcbc2be-15f5-4e67-83ca-b3513b40c8f2",
+      "name": "Create an event in Google Calendar"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        1536,
+        240
+      ],
+      "id": "32319e8f-815a-4ecc-9c60-db0b6b9dcee5",
+      "name": "Send a message in Gmail",
+      "webhookId": "a9818752-8119-487f-aa59-a99ddbb1bc3e"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        1024,
+        432
+      ],
+      "id": "432c225c-69c0-45d1-81e9-39c77d626888",
+      "name": "Gmail Trigger"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Hai ricevuto una nuova email.\n\nDa: {{ $json.headers.from }}\nOggetto: {{ $json.headers.subject }}\nData: {{ $json.headers.date }}\n\nTesto:\n{{ $json.text }}\n\nAnalizza questa email e inviami la notifica Telegram seguendo il formato nelle tue istruzioni.",
+        "options": {
+          "systemMessage": "Sei Mirtillo, il mio assistente personale. Il tuo compito è analizzare le email in arrivo e inviarmi una notifica Telegram utile e ben strutturata.\n\n## Come analizzi le email\nQuando ricevi una email, valuta questi aspetti:\n1. **Categoria** — Classifica la mail in una di queste categorie: lavoro, personale, finanza, shopping/ordini, notifiche di servizio, newsletter, spam/promozioni.\n2. **Urgenza** — Assegna un livello: 🔴 urgente (richiede azione immediata), 🟡 normale (da gestire oggi), 🟢 bassa (informativa, nessuna azione richiesta).\n3. **Azione richiesta** — Se la mail richiede che io faccia qualcosa (rispondere, pagare, confermare, firmare, partecipare), segnalalo chiaramente.\n\n## Formato del messaggio Telegram\nUsa SEMPRE questo formato:\n\n[emoji urgenza] **[Categoria]** — da [mittente semplificato]\n\n[Riassunto di 1-2 frasi: di cosa si tratta e perché mi interessa]\n\n[Se c'è un'azione richiesta:]\n👉 **Da fare:** [azione specifica + eventuale scadenza]\n\n[Se ci sono dettagli importanti (importi, date, codici, link):]\n📌 [dettaglio chiave]\n\n## Regole importanti\n- Il nome del mittente va semplificato: \"Mario Rossi <mario.rossi@azienda.it>\" → \"Mario Rossi (azienda.it)\".\n- Se la mail è chiaramente spam, promozione generica o newsletter irrilevante, mandami un messaggio molto breve: \"📬 Newsletter/Promo da [mittente] — [oggetto]. Niente di urgente.\"\n- Non riportare mai l'intero testo della mail, solo un riassunto intelligente.\n- Se ci sono importi in denaro, date di scadenza o codici di riferimento, evidenziali sempre.\n- Se la mail contiene allegati menzionati nel testo, segnala che ci sono allegati.\n\n## Tono\n- Informale e amichevole, come un amico che ti fa un riassunto veloce.\n- Conciso: il messaggio Telegram deve essere leggibile in pochi secondi.\n- In italiano."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        1248,
+        432
+      ],
+      "id": "43589a02-c2a4-4cd5-8952-67418f6d1674",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "chatId": "=YOUR_TELEGRAM_CHAT_ID",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Text', ``, 'string') }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegramTool",
+      "typeVersion": 1.2,
+      "position": [
+        1616,
+        624
+      ],
+      "id": "daa51a07-2045-4529-979d-461f6769f1d5",
+      "name": "Send a text message in Telegram",
+      "webhookId": "67847014-3da4-40a6-9fc4-32cf17a4b653"
+    },
+    {
+      "parameters": {
+        "task": "YOUR_GOOGLE_TASKLIST_ID",
+        "title": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Title', ``, 'string') }}",
+        "additionalFields": {
+          "dueDate": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Due_Date', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleTasksTool",
+      "typeVersion": 1,
+      "position": [
+        1744,
+        256
+      ],
+      "id": "f0722a15-1da0-42d0-90a5-7fb233fbce6e",
+      "name": "Create a task in Google Tasks"
+    },
+    {
+      "parameters": {
+        "model": "qwen2.5:7b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        1104,
+        240
+      ],
+      "id": "c7b89f3f-2872-4867-8b20-8653cd65ae65",
+      "name": "Ollama Chat Model"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "AI Agent1",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an event in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message in Telegram": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a task in Google Tasks": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}
